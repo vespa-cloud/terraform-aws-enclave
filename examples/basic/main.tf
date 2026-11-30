@@ -8,13 +8,26 @@ provider "aws" {
 }
 
 #
+# The version of the Vespa Cloud Enclave modules to use. The enclave module
+# and all its zone modules must be installed at the same release.
+# Run init -upgrade after adding a zone, and to pick up new releases.
+#
+# Referring to a local value in a module's version requires Terraform >= 1.15
+# or OpenTofu >= 1.8. With an older version, write this version as a literal
+# in every module block instead.
+#
+locals {
+  enclave_version = "~> 3.0"
+}
+
+#
 # Set up the basic module that grants Vespa Cloud permission to
 # provision Vespa Cloud resources inside the AWS account.
 #
 module "enclave" {
   #checkov:skip=CKV_TF_1:Registry example uses a version constraint for customer consumption
   source      = "vespa-cloud/enclave/aws"
-  version     = "~> 2.0"
+  version     = local.enclave_version
   tenant_name = "<YOUR-TENANT-HERE>"
 }
 
@@ -24,6 +37,6 @@ module "enclave" {
 module "zone_dev_us_east_1c" {
   #checkov:skip=CKV_TF_1:Registry example uses a version constraint for customer consumption
   source  = "vespa-cloud/enclave/aws//modules/zone"
-  version = "~> 2.0"
+  version = local.enclave_version
   zone    = module.enclave.zones.dev.aws_us_east_1c
 }
