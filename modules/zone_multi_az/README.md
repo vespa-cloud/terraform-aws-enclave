@@ -28,7 +28,7 @@ produced its `zone` object, and fails to plan otherwise. See
 
 ```hcl
 locals {
-  enclave_version = "3.0.0"
+  enclave_version = "~> 3.0"
 }
 
 module "enclave" {

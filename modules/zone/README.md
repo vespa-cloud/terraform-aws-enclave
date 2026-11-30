@@ -19,7 +19,7 @@ For this module to work the [top-level module](../../) must also be configured.
 
 ```hcl
 locals {
-  enclave_version = "3.0.0"
+  enclave_version = "~> 3.0"
 }
 
 module "enclave" {

@@ -55,9 +55,9 @@ The enclave module and all its zone modules must be installed at the same releas
 declares the version once. See [Versioning](#versioning).
 
 ```hcl
-# The release of the Vespa Cloud Enclave modules, used by every module block.
+# The version of the Vespa Cloud Enclave modules, used by every module block.
 locals {
-  enclave_version = "3.0.0"
+  enclave_version = "~> 3.0"
 }
 
 provider "aws" {
@@ -202,14 +202,15 @@ the plan fails with an error that names the zone and both releases:
 ```
 Zone prod.aws-us-east-1c uses zone module release 3.0.0, but its zone object comes from enclave module
 release 3.1.0. The enclave module and all of its zone modules must be installed at the same release.
-Set every module block to the same version, 3.1.0 or newer, then run init -upgrade.
+Run init -upgrade. If the releases still differ, set the same version on every module block, allowing
+3.1.0 or newer. See https://github.com/vespa-cloud/terraform-aws-enclave#versioning
 ```
 
 Declare the version once and refer to it from every module block, as the examples do:
 
 ```hcl
 locals {
-  enclave_version = "3.0.0"
+  enclave_version = "~> 3.0"
 }
 
 module "enclave" {
@@ -225,14 +226,11 @@ module "zone_prod_us_east_1c" {
 }
 ```
 
-To upgrade, change that one value and run `terraform init -upgrade` or `tofu init -upgrade`.
+Run `terraform init -upgrade` or `tofu init -upgrade` to pick up new releases. Also run it after adding
+a zone: a plain `init` installs only the new zone module, at the newest release, and leaves the other
+modules at theirs. The plan then fails with the error above until you run `init -upgrade`.
 
-Use an exact version, not a range such as `~> 3.0`. Terraform and OpenTofu choose a release for each
-module block when that block is first installed. Blocks with the same range can therefore end up at
-different releases, for example when you add a zone after a newer release has been published.
-
-Two enclave modules in the same configuration may be at different releases, as long as each one's zone
-modules match it.
+To make every upgrade an explicit change, set an exact version such as `3.0.0` in place of the range.
 
 ### Older Terraform and OpenTofu versions
 
@@ -250,13 +248,13 @@ With an older version, write the same version as a literal in every module block
 ```hcl
 module "enclave" {
   source  = "vespa-cloud/enclave/aws"
-  version = "3.0.0"
+  version = "~> 3.0"
   # ...
 }
 
 module "zone_prod_us_east_1c" {
   source  = "vespa-cloud/enclave/aws//modules/zone"
-  version = "3.0.0"
+  version = "~> 3.0"
   # ...
 }
 ```
@@ -266,7 +264,7 @@ module "zone_prod_us_east_1c" {
 Version 3 requires the enclave module and its zone modules to be at the same release, and renames one
 attribute of the zone objects to enforce it.
 
-Upgrade every module block of an enclave to the same v3 release in one change, then run
+Set the version of every module block of an enclave to `~> 3.0` in one change, then run
 `terraform init -upgrade` or `tofu init -upgrade`. Before applying, review the plan. Coming from v2, the
 only changes to AWS resources should be updates of the `vespa_template_version` tag on the VPC of each
 zone.

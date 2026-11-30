@@ -38,8 +38,8 @@ locals {
   # Naming the newer release fails when it is null, which leaves the general
   # instruction.
   release_remedy = try(
-    "Set every module block to the same version, ${local.newer_release} or newer, then run init -upgrade.",
-    "Set every module block to the same version, then run init -upgrade.",
+    "Run init -upgrade. If the releases still differ, set the same version on every module block, allowing ${local.newer_release} or newer.",
+    "Run init -upgrade. If the releases still differ, set the same version on every module block.",
   )
 }
 
@@ -59,7 +59,7 @@ resource "terraform_data" "validations" {
       condition = var.zone.enclave_release == local.release
       # The message is evaluated even when the condition holds, so it must not
       # fail on the attributes that are null in that case.
-      error_message = "Zone ${var.zone.name} uses zone module release ${local.release}, but its zone object comes from enclave module release ${local.enclave_release}. The enclave module and all of its zone modules must be installed at the same release. ${local.release_remedy}"
+      error_message = "Zone ${var.zone.name} uses zone module release ${local.release}, but its zone object comes from enclave module release ${local.enclave_release}. The enclave module and all of its zone modules must be installed at the same release. ${local.release_remedy} See https://github.com/vespa-cloud/terraform-aws-enclave#versioning"
     }
   }
 }

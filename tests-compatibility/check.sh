@@ -37,7 +37,7 @@ expect "the published multi-AZ zone module" -E \
 # The zone modules of this checkout reject the zone object of the 2.0.0 enclave module.
 for zone in prod.aws-us-east-1c prod.aws-us-east-1; do
   expect "the zone module of $zone" -Fx \
-    "Resource precondition failed: Zone $zone uses zone module release $release, but its zone object comes from enclave module release 2.0.0. The enclave module and all of its zone modules must be installed at the same release. Set every module block to the same version, $release or newer, then run init -upgrade."
+    "Resource precondition failed: Zone $zone uses zone module release $release, but its zone object comes from enclave module release 2.0.0. The enclave module and all of its zone modules must be installed at the same release. Run init -upgrade. If the releases still differ, set the same version on every module block, allowing $release or newer. See https://github.com/vespa-cloud/terraform-aws-enclave#versioning"
 done
 
 if [ "$(grep -c . <<<"$errors" || true)" -ne 4 ]; then

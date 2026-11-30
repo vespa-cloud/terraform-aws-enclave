@@ -8,7 +8,7 @@ Only use this module if you explicitly wish to grant this access.
 
 ```terraform
 locals {
-  enclave_version = "3.0.0"
+  enclave_version = "~> 3.0"
 }
 
 module "enclave" {
