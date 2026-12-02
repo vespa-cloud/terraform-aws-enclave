@@ -28,6 +28,11 @@ module "enclave" {
   source      = "vespa-cloud/enclave/aws"
   version     = local.enclave_version
   tenant_name = "<YOUR-TENANT-HERE>"
+
+  # Optional: let Vespa Cloud support read encrypted heap dumps and native core
+  # dumps until a time you choose. Use a UTC time in the future. See
+  # https://github.com/vespa-cloud/terraform-aws-enclave#granting-temporary-support-access
+  # support_data_access_allowed_until = "<YYYY-MM-DD>T00:00:00Z"
 }
 
 #

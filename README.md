@@ -76,9 +76,9 @@ module "enclave" {
   version     = local.enclave_version
   tenant_name = "<YOUR-VESPA-TENANT-NAME>"
 
-  # Grant Vespa Cloud support limited-time read access to encrypted heap dumps
-  # and native core dumps.
-  # support_data_access_allowed_until = "2026-10-01T00:00:00Z"
+  # Optional: let Vespa Cloud support read encrypted heap dumps and native core
+  # dumps until a time you choose. See "Granting temporary support access" below.
+  # support_data_access_allowed_until = "<YYYY-MM-DD>T00:00:00Z"
 
   providers = {
     aws = aws.us_east_1
@@ -145,11 +145,44 @@ module "zone_prod_us_west_2a" {
 
 See complete working examples in `examples/`.
 
+## Granting temporary support access
+Vespa Cloud support can download the heap dumps and core dumps in your account only while you allow it.
+To allow it, add this line to your `enclave` module block, with the UTC date and time at which access
+should end, and apply:
+
+```hcl
+  support_data_access_allowed_until = "<YYYY-MM-DD>T00:00:00Z"
+```
+
+- **What it grants**: read-only access to the encrypted heap dumps and native core dumps in the
+  `vespa-coredump-*` buckets of this account, in all its zones. Vespa Cloud holds the key that decrypts
+  the dumps, so Vespa Cloud support can read the dumps it downloads.
+- **What a dump contains**: a memory image of a Vespa process, which can contain your application's
+  data. Vespa Cloud treats dumps as confidential, as the
+  [security whitepaper](https://docs.vespa.ai/en/security/whitepaper.html) describes. You can have heap
+  dumps redacted before they are uploaded, with the
+  [`memory-dump`](https://docs.vespa.ai/en/reference/applications/deployment.html#memory-dump) setting in
+  your application's `deployment.xml`. Heap dumps are not redacted unless you set it, and it does not
+  apply to native core dumps.
+- **Who can use it**: only the Vespa Cloud role for your tenant. Once the input is set, its ARN is in the
+  `support_data_read_trusted_principal_arn` output.
+- **Default**: the input is `null` unless you set it. No access is granted, and nothing is created for it.
+- **Deadline**: an RFC 3339 UTC timestamp ending in `Z`. Choose a time in the future. A time that has
+  passed is accepted without an error, but grants no access.
+- **Expiry**: after the deadline, new downloads are denied without another apply. The
+  `vespa-support-data-read` role and its policy stay in your account but no longer allow anything. To
+  extend access, set a later time and apply.
+- **Revoking early**: set the input to `null`, or remove it, and apply. This removes the role and its
+  policy.
+
+Dump uploads do not depend on this setting. Hosts upload encrypted dumps to the `vespa-coredump-*` bucket
+of their zone in any case, and the bucket deletes them after 7 days.
+
 ## Inputs
 - `tenant_name` (string, required): The Vespa Cloud tenant name that will operate in this account.
 - `default_region` (string, optional, default `"us-east-1"`): Region to default to when resources don't need to be in a specific region.
 - `vespa_cloud_account` (string, optional, defaults to the public production system): Vespa Cloud AWS account.
-- `support_data_access_allowed_until` (string, optional, default `null`): RFC 3339 UTC timestamp until which Vespa Cloud may read encrypted heap dumps and native core dumps. Omitting it creates no access resources.
+- `support_data_access_allowed_until` (string, optional, default `null`): RFC 3339 UTC timestamp until which Vespa Cloud may read encrypted heap dumps and native core dumps. Omitting it creates no access resources. See [Granting temporary support access](#granting-temporary-support-access).
 
 ## Outputs
 - `zones` (map): Map of available Vespa Cloud zones grouped by environment. Keys are referenced as
@@ -165,9 +198,9 @@ See complete working examples in `examples/`.
 
 - `vespa_host_role` (string): The AWS role assigned to Vespa Cloud hosts.
 
-- `support_data_read_role_arn` (string): ARN of the customer role that reads encrypted heap dumps and native core dumps, or `null` when access is disabled.
+- `support_data_read_role_arn` (string): ARN of the customer role that reads encrypted heap dumps and native core dumps, or `null` when `support_data_access_allowed_until` is unset. It is still set after the deadline has passed.
 
-- `support_data_read_trusted_principal_arn` (string): ARN of the tenant-specific Vespa Cloud role trusted to read encrypted heap dumps and native core dumps, or `null` when access is disabled.
+- `support_data_read_trusted_principal_arn` (string): ARN of the tenant-specific Vespa Cloud role trusted to read encrypted heap dumps and native core dumps, or `null` when `support_data_access_allowed_until` is unset. It is still set after the deadline has passed.
 
 ## Providers
 - hashicorp/aws
