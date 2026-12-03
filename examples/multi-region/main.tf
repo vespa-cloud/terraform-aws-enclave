@@ -50,9 +50,10 @@ module "enclave" {
   version     = local.enclave_version
   tenant_name = "<YOUR-TENANT-HERE>"
 
-  # Set this when Vespa Cloud support asks for read access to encrypted heap
-  # dumps or native core dumps.
-  # support_data_access_allowed_until = "2026-10-01T00:00:00Z"
+  # Optional: let Vespa Cloud support read encrypted heap dumps and native core
+  # dumps until a time you choose. Use a UTC time in the future. See
+  # https://github.com/vespa-cloud/terraform-aws-enclave#granting-temporary-support-access
+  # support_data_access_allowed_until = "<YYYY-MM-DD>T00:00:00Z"
 
   providers = {
     aws = aws.us_east_1

@@ -9,7 +9,8 @@ Set the root input only when you explicitly wish to grant Vespa Cloud support
 temporary read access to encrypted heap dumps and native core dumps. Access is
 read-only, limited to the existing `vespa-coredump-*` buckets, and automatically
 denied after the expiry time. Extending access requires updating the timestamp
-and re-applying.
+and re-applying. The top-level README describes the steps under
+[Granting temporary support access](../../README.md#granting-temporary-support-access).
 
 The input is unset (`null`) by default, which creates no IAM resources and
 grants no access.
