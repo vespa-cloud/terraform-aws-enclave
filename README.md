@@ -199,10 +199,11 @@ needed.
 **Existing zone**: its buckets already have the configurations, and they must stay. Take them out of
 the state before you set the input. The commands are the same with `tofu`.
 
-1. List the zone's configurations. Expect three addresses: archive, coredump and backup.
+1. List the zone's configurations. Expect three addresses: archive, coredump and backup. The zone
+   module address is, for example, `module.zone_prod_us_east_1c` or `module.zone["prod"]`.
 
    ```sh
-   terraform state list | grep 'module\.<zone module name>\..*aws_s3_bucket_public_access_block'
+   terraform state list '<zone module address>' | grep aws_s3_bucket_public_access_block
    ```
 
 2. Remove them from the state, with each address exactly as step 1 printed it. This changes nothing
@@ -220,13 +221,13 @@ Do not copy the address from that error, and do not use `-exclude` or `-target` 
 to step 1.
 
 ## Destroying a zone
-`terraform destroy` fails with `... cannot be destroyed` for every zone whose
-`manage_s3_public_access_block` is `true`, which is the default. To remove a zone, delete its module
-block and apply. To run `terraform destroy` anyway, first remove the zone's
+Before you remove a zone, with `terraform destroy` or by deleting its module block, remove its
 `aws_s3_bucket_public_access_block` addresses from state, as in steps 1 and 2 of
 [Leaving out S3 Block Public Access on zone buckets](#leaving-out-s3-block-public-access-on-zone-buckets).
-Either way, AWS deletes each configuration together with its bucket. Nothing needs to be removed
-by hand.
+Otherwise `terraform destroy` fails with `... cannot be destroyed`, and deleting the module block
+deletes the configurations before their buckets, which a policy that enforces S3 Block Public Access
+may deny. AWS deletes each configuration together with its bucket. Nothing needs to be removed by
+hand.
 
 ## Inputs
 - `tenant_name` (string, required): The Vespa Cloud tenant name that will operate in this account.
