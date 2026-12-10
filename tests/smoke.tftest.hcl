@@ -339,3 +339,144 @@ run "regional_rejects_enclave_without_release" {
     terraform_data.validations,
   ]
 }
+
+# Each bucket gets an S3 Block Public Access configuration unless the caller
+# opts out because an organization-wide policy already enforces it.
+run "regional_manages_s3_public_access_block_by_default" {
+  command = plan
+
+  module {
+    source = "./modules/internal/regional"
+  }
+
+  variables {
+    zone = {
+      environment     = "prod"
+      region          = "aws-us-east-1c"
+      name            = "prod.aws-us-east-1c"
+      tag             = "prod.aws-use-1c"
+      az              = "use1-az6"
+      enclave_release = run.package_release.release
+    }
+  }
+
+  assert {
+    condition     = length(aws_s3_bucket_public_access_block.backup) == 1
+    error_message = "the backup bucket should get a public access block by default"
+  }
+}
+
+run "regional_skips_s3_public_access_block" {
+  command = plan
+
+  module {
+    source = "./modules/internal/regional"
+  }
+
+  variables {
+    zone = {
+      environment     = "prod"
+      region          = "aws-us-east-1c"
+      name            = "prod.aws-us-east-1c"
+      tag             = "prod.aws-use-1c"
+      az              = "use1-az6"
+      enclave_release = run.package_release.release
+    }
+    manage_s3_public_access_block = false
+  }
+
+  assert {
+    condition     = length(aws_s3_bucket_public_access_block.backup) == 0
+    error_message = "manage_s3_public_access_block = false should leave out the backup bucket's public access block"
+  }
+}
+
+run "archive_public_access_block_by_default" {
+  command = plan
+
+  module {
+    source = "./modules/archive"
+  }
+
+  variables {
+    zone = {
+      environment = "prod"
+      region      = "aws-us-east-1c"
+      name        = "prod.aws-us-east-1c"
+      tag         = "prod.aws-use-1c"
+    }
+  }
+
+  assert {
+    condition     = length(aws_s3_bucket_public_access_block.archive) == 1
+    error_message = "the archive bucket should get a public access block by default"
+  }
+}
+
+run "archive_public_access_block_skipped" {
+  command = plan
+
+  module {
+    source = "./modules/archive"
+  }
+
+  variables {
+    zone = {
+      environment = "prod"
+      region      = "aws-us-east-1c"
+      name        = "prod.aws-us-east-1c"
+      tag         = "prod.aws-use-1c"
+    }
+    manage_s3_public_access_block = false
+  }
+
+  assert {
+    condition     = length(aws_s3_bucket_public_access_block.archive) == 0
+    error_message = "manage_s3_public_access_block = false should leave out the archive bucket's public access block"
+  }
+}
+
+run "coredump_public_access_block_by_default" {
+  command = plan
+
+  module {
+    source = "./modules/coredump"
+  }
+
+  variables {
+    zone = {
+      environment = "prod"
+      region      = "aws-us-east-1c"
+      name        = "prod.aws-us-east-1c"
+      tag         = "prod.aws-use-1c"
+    }
+  }
+
+  assert {
+    condition     = length(aws_s3_bucket_public_access_block.coredump) == 1
+    error_message = "the coredump bucket should get a public access block by default"
+  }
+}
+
+run "coredump_public_access_block_skipped" {
+  command = plan
+
+  module {
+    source = "./modules/coredump"
+  }
+
+  variables {
+    zone = {
+      environment = "prod"
+      region      = "aws-us-east-1c"
+      name        = "prod.aws-us-east-1c"
+      tag         = "prod.aws-use-1c"
+    }
+    manage_s3_public_access_block = false
+  }
+
+  assert {
+    condition     = length(aws_s3_bucket_public_access_block.coredump) == 0
+    error_message = "manage_s3_public_access_block = false should leave out the coredump bucket's public access block"
+  }
+}

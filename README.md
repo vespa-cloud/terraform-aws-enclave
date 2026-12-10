@@ -178,6 +178,56 @@ should end, and apply:
 Dump uploads do not depend on this setting. Hosts upload encrypted dumps to the `vespa-coredump-*` bucket
 of their zone in any case, and the bucket deletes them after 7 days.
 
+## Leaving out S3 Block Public Access on zone buckets
+> [!WARNING]
+> Keep the default unless a zone cannot be applied without this. By default, the archive, coredump
+> and backup buckets of a zone each carry their own S3 Block Public Access configuration. With
+> `manage_s3_public_access_block = false` this module no longer ensures that, and the buckets stay
+> private only as long as your organization's policy keeps blocking public access to them.
+
+Use this only if your AWS organization enforces S3 Block Public Access on all accounts with a policy
+that also denies setting it per bucket, so that the `aws_s3_bucket_public_access_block` resources of a
+zone fail to apply.
+
+**New zone**: add this line to its `zone` or `zone_multi_az` module block and apply. Nothing else is
+needed.
+
+```hcl
+  manage_s3_public_access_block = false
+```
+
+**Existing zone**: its buckets already have the configurations, and they must stay. Take them out of
+the state before you set the input. The commands are the same with `tofu`.
+
+1. List the zone's configurations. Expect three addresses: archive, coredump and backup.
+
+   ```sh
+   terraform state list | grep 'module\.<zone module name>\..*aws_s3_bucket_public_access_block'
+   ```
+
+2. Remove them from the state, with each address exactly as step 1 printed it. This changes nothing
+   in AWS: the configurations stay on the buckets, and Terraform stops managing them.
+
+   ```sh
+   terraform state rm '<address>' '<address>' '<address>'
+   ```
+
+3. Add `manage_s3_public_access_block = false` to the zone's module block.
+4. Plan. It must not show any `aws_s3_bucket_public_access_block` change. Apply.
+
+If you set the input before step 2, the plan fails with `... cannot be destroyed` and changes nothing.
+Do not copy the address from that error, and do not use `-exclude` or `-target` to get past it. Go back
+to step 1.
+
+## Destroying a zone
+`terraform destroy` fails with `... cannot be destroyed` for every zone whose
+`manage_s3_public_access_block` is `true`, which is the default. To remove a zone, delete its module
+block and apply. To run `terraform destroy` anyway, first remove the zone's
+`aws_s3_bucket_public_access_block` addresses from state, as in steps 1 and 2 of
+[Leaving out S3 Block Public Access on zone buckets](#leaving-out-s3-block-public-access-on-zone-buckets).
+Either way, AWS deletes each configuration together with its bucket. Nothing needs to be removed
+by hand.
+
 ## Inputs
 - `tenant_name` (string, required): The Vespa Cloud tenant name that will operate in this account.
 - `default_region` (string, optional, default `"us-east-1"`): Region to default to when resources don't need to be in a specific region.
