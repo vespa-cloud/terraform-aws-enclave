@@ -221,10 +221,11 @@ Do not copy the address from that error, and do not use `-exclude` or `-target` 
 to step 1.
 
 ## Destroying a zone
-Before you remove a zone, with `terraform destroy` or by deleting its module block, remove its
-`aws_s3_bucket_public_access_block` addresses from state, as in steps 1 and 2 of
-[Leaving out S3 Block Public Access on zone buckets](#leaving-out-s3-block-public-access-on-zone-buckets).
-Otherwise `terraform destroy` fails with `... cannot be destroyed`, and deleting the module block
+Before you remove a zone, with `terraform destroy`, by deleting its module block or by removing its
+`for_each` key, remove its `aws_s3_bucket_public_access_block` addresses from state, as in steps 1
+and 2 of [Leaving out S3 Block Public Access on zone buckets](#leaving-out-s3-block-public-access-on-zone-buckets).
+Otherwise `terraform destroy` and removing a `for_each` key fail with `... cannot be destroyed`, and
+deleting the module block
 deletes the configurations before their buckets, which a policy that enforces S3 Block Public Access
 may deny. AWS deletes each configuration together with its bucket. Nothing needs to be removed by
 hand.
