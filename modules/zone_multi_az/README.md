@@ -90,6 +90,12 @@ primary CIDR block.
 - `custom_ebs_kms_key_policy` (string, optional, default `null`): Additional EBS
   KMS key policy JSON, for example to grant an external scanner access to
   encrypted volumes.
+- `manage_s3_public_access_block` (bool, optional, default `true`): Whether the
+  module manages the S3 Block Public Access configuration of the zone's buckets.
+  Set to `false` only if an organization-wide policy enforces S3 Block Public
+  Access and denies setting it per bucket. On an existing zone, follow the steps in
+  [Leaving out S3 Block Public Access on zone buckets](../../README.md#leaving-out-s3-block-public-access-on-zone-buckets)
+  before changing it.
 
 ## Outputs
 

@@ -61,11 +61,18 @@ resource "aws_s3_bucket_policy" "secure_transport" {
 }
 
 resource "aws_s3_bucket_public_access_block" "archive" {
+  count                   = var.manage_s3_public_access_block ? 1 : 0
   bucket                  = aws_s3_bucket.archive.id
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
+
+  # Prevents accidental deletion, see
+  # README.md#leaving-out-s3-block-public-access-on-zone-buckets
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "archive" {
@@ -205,4 +212,9 @@ data "aws_iam_policy_document" "kms_archive" {
 resource "aws_kms_key_policy" "archive" {
   key_id = aws_kms_key.archive.id
   policy = data.aws_iam_policy_document.kms_archive.json
+}
+
+moved {
+  from = aws_s3_bucket_public_access_block.archive
+  to   = aws_s3_bucket_public_access_block.archive[0]
 }

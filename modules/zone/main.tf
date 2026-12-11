@@ -18,15 +18,16 @@ locals {
 }
 
 module "regional" {
-  source                    = "../internal/regional"
-  zone                      = local.zone
-  is_multi_az               = false
-  azs                       = [local.zone_az_id]
-  primary_ipv4_cidr         = var.zone_ipv4_cidr
-  secondary_ipv4_cidrs      = []
-  primary_natgw_subnet_id   = module.zonal.natgw_subnet_ids[0]
-  archive_reader_principals = var.archive_reader_principals
-  custom_ebs_kms_key_policy = var.custom_ebs_kms_key_policy
+  source                        = "../internal/regional"
+  zone                          = local.zone
+  is_multi_az                   = false
+  azs                           = [local.zone_az_id]
+  primary_ipv4_cidr             = var.zone_ipv4_cidr
+  secondary_ipv4_cidrs          = []
+  primary_natgw_subnet_id       = module.zonal.natgw_subnet_ids[0]
+  archive_reader_principals     = var.archive_reader_principals
+  custom_ebs_kms_key_policy     = var.custom_ebs_kms_key_policy
+  manage_s3_public_access_block = var.manage_s3_public_access_block
 }
 
 module "zonal" {
