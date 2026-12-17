@@ -58,6 +58,7 @@ resource "aws_s3_bucket_policy" "coredump" {
 }
 
 resource "aws_s3_bucket_public_access_block" "coredump" {
+  count                   = var.manage_s3_public_access_block ? 1 : 0
   bucket                  = aws_s3_bucket.coredump.id
   block_public_acls       = true
   block_public_policy     = true
@@ -178,4 +179,9 @@ data "aws_iam_policy_document" "kms_coredump" {
 resource "aws_kms_key_policy" "coredump" {
   key_id = aws_kms_key.coredump.id
   policy = data.aws_iam_policy_document.kms_coredump.json
+}
+
+moved {
+  from = aws_s3_bucket_public_access_block.coredump
+  to   = aws_s3_bucket_public_access_block.coredump[0]
 }

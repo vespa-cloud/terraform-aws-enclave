@@ -64,3 +64,10 @@ variable "custom_ebs_kms_key_policy" {
   type        = string
   default     = null
 }
+
+variable "manage_s3_public_access_block" {
+  description = "NOT RECOMMENDED to change. Whether to put an S3 Block Public Access configuration on each bucket of the zone. Set to false only if an organization-wide policy enforces S3 Block Public Access and denies setting it per bucket: the buckets then stay private only through that policy. On an existing zone, follow the README steps before setting false, or the plan deletes the existing configurations."
+  type        = bool
+  default     = true
+  nullable    = false
+}

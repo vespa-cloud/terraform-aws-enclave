@@ -65,14 +65,16 @@ resource "terraform_data" "validations" {
 }
 
 module "archive" {
-  source                    = "../../archive"
-  zone                      = var.zone
-  archive_reader_principals = var.archive_reader_principals
+  source                        = "../../archive"
+  zone                          = var.zone
+  archive_reader_principals     = var.archive_reader_principals
+  manage_s3_public_access_block = var.manage_s3_public_access_block
 }
 
 module "coredump" {
-  source = "../../coredump"
-  zone   = var.zone
+  source                        = "../../coredump"
+  zone                          = var.zone
+  manage_s3_public_access_block = var.manage_s3_public_access_block
 }
 
 resource "aws_vpc" "main" {
@@ -411,6 +413,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "backup" {
 }
 
 resource "aws_s3_bucket_public_access_block" "backup" {
+  count                   = var.manage_s3_public_access_block ? 1 : 0
   bucket                  = aws_s3_bucket.backup.id
   block_public_acls       = true
   block_public_policy     = true
@@ -502,4 +505,9 @@ resource "aws_kms_key_policy" "backup" {
       }
     ]
   })
+}
+
+moved {
+  from = aws_s3_bucket_public_access_block.backup
+  to   = aws_s3_bucket_public_access_block.backup[0]
 }

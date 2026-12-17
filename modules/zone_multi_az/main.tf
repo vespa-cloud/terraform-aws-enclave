@@ -55,14 +55,15 @@ resource "terraform_data" "validations" {
 }
 
 module "regional" {
-  source                    = "../internal/regional"
-  zone                      = local.primary_zone
-  is_multi_az               = true
-  azs                       = local.azs_ordered
-  primary_ipv4_cidr         = local.primary_cidr
-  secondary_ipv4_cidrs      = local.secondary_ipv4_cidrs
-  archive_reader_principals = var.archive_reader_principals
-  custom_ebs_kms_key_policy = var.custom_ebs_kms_key_policy
+  source                        = "../internal/regional"
+  zone                          = local.primary_zone
+  is_multi_az                   = true
+  azs                           = local.azs_ordered
+  primary_ipv4_cidr             = local.primary_cidr
+  secondary_ipv4_cidrs          = local.secondary_ipv4_cidrs
+  archive_reader_principals     = var.archive_reader_principals
+  custom_ebs_kms_key_policy     = var.custom_ebs_kms_key_policy
+  manage_s3_public_access_block = var.manage_s3_public_access_block
   # primary_natgw_subnet_id unused when is_multi_az = true
 }
 
