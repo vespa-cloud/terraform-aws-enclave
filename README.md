@@ -180,7 +180,7 @@ of their zone in any case, and the bucket deletes them after 7 days.
 
 ## Leaving out S3 Block Public Access on zone buckets
 > [!WARNING]
-> Keep the default unless a zone cannot be applied without this. By default, the archive, coredump
+> Not recommended. Keep the default unless a zone cannot be applied without this. By default, the archive, coredump
 > and backup buckets of a zone each carry their own S3 Block Public Access configuration. With
 > `manage_s3_public_access_block = false` this module no longer ensures that, and the buckets stay
 > private only as long as your organization's policy keeps blocking public access to them.
@@ -216,19 +216,8 @@ the state before you set the input. The commands are the same with `tofu`.
 3. Add `manage_s3_public_access_block = false` to the zone's module block.
 4. Plan. It must not show any `aws_s3_bucket_public_access_block` change. Apply.
 
-If you set the input before step 2, the plan fails with `... cannot be destroyed` and changes nothing.
-Do not copy the address from that error, and do not use `-exclude` or `-target` to get past it. Go back
-to step 1.
-
-## Destroying a zone
-Before you remove a zone, with `terraform destroy`, by deleting its module block or by removing its
-`for_each` key, remove its `aws_s3_bucket_public_access_block` addresses from state, as in steps 1
-and 2 of [Leaving out S3 Block Public Access on zone buckets](#leaving-out-s3-block-public-access-on-zone-buckets).
-Otherwise `terraform destroy` and removing a `for_each` key fail with `... cannot be destroyed`, and
-deleting the module block
-deletes the configurations before their buckets, which a policy that enforces S3 Block Public Access
-may deny. AWS deletes each configuration together with its bucket. Nothing needs to be removed by
-hand.
+If you set the input before step 2, the plan shows the configurations being destroyed. Do not apply
+it: it would delete them from the buckets. Go back to step 1.
 
 ## Inputs
 - `tenant_name` (string, required): The Vespa Cloud tenant name that will operate in this account.

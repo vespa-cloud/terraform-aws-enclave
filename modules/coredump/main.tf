@@ -64,12 +64,6 @@ resource "aws_s3_bucket_public_access_block" "coredump" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
-
-  # Prevents accidental deletion, see
-  # README.md#leaving-out-s3-block-public-access-on-zone-buckets
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "coredump" {
