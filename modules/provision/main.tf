@@ -71,8 +71,7 @@ data "aws_iam_policy_document" "provision_policy" {
     }
   }
 
-  // Tag-on-create only: without the CreateAction pin, tagging (and thereby adopting) an existing
-  // reservation would be allowed
+  // Tagging a reservation is allowed as part of creating it, and only with the managed-by tag
   statement {
     actions = [
       "ec2:CreateTags",
@@ -90,6 +89,22 @@ data "aws_iam_policy_document" "provision_policy" {
       test     = "StringEquals"
       variable = "aws:RequestTag/managed-by"
       values   = ["vespa-cloud-provisioner"]
+    }
+  }
+
+  // Tagging an existing reservation is denied outright, so that no other statement can allow it
+  statement {
+    actions = [
+      "ec2:CreateTags",
+    ]
+    resources = [
+      "arn:aws:ec2:*:${data.aws_caller_identity.current.account_id}:capacity-reservation/*",
+    ]
+    effect = "Deny"
+    condition {
+      test     = "StringNotEquals"
+      variable = "ec2:CreateAction"
+      values   = ["CreateCapacityReservation"]
     }
   }
 
